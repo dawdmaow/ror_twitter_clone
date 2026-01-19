@@ -1,0 +1,13 @@
+<%= turbo_frame_tag "like_tweet_#{tweet.id}" do %>
+  <% if tweet.likes.exists?(user: current_user) %>
+    <%= button_to tweet_like_path(tweet), method: :delete, class: "flex items-center gap-2 text-pink-400 hover:text-pink-300 transition-colors group" do %>
+      <%= heroicon "heart", variant: :solid, options: { class: "w-5 h-5 cursor-pointer group-hover:scale-110 transition-transform" } %>
+      <span class="text-sm font-medium"><%= tweet.likes_count %></span>
+    <% end %>
+  <% else %>
+    <%= button_to tweet_like_path(tweet), method: :post, class: "flex items-center gap-2 hover:text-pink-400 transition-colors group" do %>
+      <%= heroicon "heart", variant: :outline, options: { class: "w-5 h-5 group-hover:bg-pink-500/20 rounded-lg p-1 transition-all cursor-pointer group-hover:scale-110" } %>
+      <span class="text-sm font-medium"><%= tweet.likes_count %></span>
+    <% end %>
+  <% end %>
+<% end %>

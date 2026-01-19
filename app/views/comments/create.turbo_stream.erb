@@ -1,0 +1,47 @@
+<% if @comment.parent_id.present? && @parent_comment %>
+  <%= turbo_stream.append dom_id(@parent_comment, :replies), partial: "comments/comment", locals: { comment: @comment } %>
+  <%= turbo_stream.replace dom_id(@parent_comment), partial: "comments/comment", locals: { comment: @parent_comment.reload } %>
+  <%= turbo_stream.update dom_id(@parent_comment, :replies) do %>
+    <div data-reply-target="replies" class="ml-12 mt-2 border-l-2 border-zinc-800 pl-4" id="<%= dom_id(@parent_comment, :replies) %>">
+      <%= render partial: "comments/comment", collection: @parent_comment.replies.includes(:user, :likes), as: :comment %>
+    </div>
+  <% end %>
+<% else %>
+  <%= turbo_stream.append "comments", partial: "comments/comment", locals: { comment: @comment } %>
+<% end %>
+
+<% if @comment.parent_id.present? %>
+  <%= turbo_stream.replace "reply_form_#{@parent_comment.id}" do %>
+    <div data-reply-target="form" class="hidden mt-3" id="reply_form_<%= @parent_comment.id %>">
+      <%= form_with model: Comment.new, url: tweet_comments_path(@tweet), data: { turbo_frame: "_top" }, class: "flex gap-2" do |f| %>
+        <%= f.hidden_field :parent_id, value: @parent_comment.id %>
+        <%= f.text_field :body, placeholder: "Write a reply...", class: "flex-1 px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-white text-sm placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-amber-500", maxlength: 280 %>
+        <%= f.submit "Reply", class: "px-4 py-2 bg-amber-500 hover:bg-amber-600 text-black font-semibold rounded-full text-sm transition-colors cursor-pointer" %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
+
+<%= turbo_stream.replace "new_comment" do %>
+  <%= form_with model: Comment.new, url: tweet_comments_path(@tweet), id: "new_comment", class: "flex gap-4" do |f| %>
+    <div class="w-10 h-10 rounded-full bg-zinc-700 overflow-hidden flex-shrink-0">
+      <% if current_user.avatar.attached? %>
+        <% if current_user.avatar.variable? %>
+          <%= image_tag url_for(current_user.avatar.variant(resize_to_fill: [40, 40])), class: "w-full h-full object-cover" %>
+        <% else %>
+          <%= image_tag url_for(current_user.avatar), class: "w-full h-full object-cover" %>
+        <% end %>
+      <% else %>
+        <div class="w-full h-full flex items-center justify-center text-zinc-400 font-semibold">
+          <%= current_user.username[0].upcase %>
+        </div>
+      <% end %>
+    </div>
+    <div class="flex-1">
+      <%= f.text_area :body, placeholder: "Post your reply", rows: 2, class: "w-full bg-transparent text-lg placeholder-zinc-500 resize-none focus:outline-none", maxlength: 280 %>
+      <div class="flex justify-end mt-2">
+        <%= f.submit "Reply", class: "px-4 py-1.5 bg-amber-500 hover:bg-amber-600 text-black font-semibold rounded-full text-sm transition-colors cursor-pointer" %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

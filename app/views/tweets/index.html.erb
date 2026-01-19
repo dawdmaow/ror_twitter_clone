@@ -1,0 +1,36 @@
+<div class="sticky top-0 z-10 bg-slate-900/95 backdrop-blur-md border-b border-slate-700/50 px-6 py-4 mb-6 rounded-t-2xl">
+  <h1 class="text-2xl font-bold bg-gradient-to-r from-violet-300 to-purple-400 bg-clip-text text-transparent">Home</h1>
+</div>
+
+<div class="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-5 mb-6 shadow-lg shadow-slate-900/50">
+  <%= form_with model: @tweet, class: "flex gap-4" do |f| %>
+    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 overflow-hidden flex-shrink-0 border border-slate-600">
+      <%= avatar_image_tag(current_user, size: 48) %>
+    </div>
+    <div class="flex-1">
+      <%= f.text_area :body, placeholder: "What's on your mind?", rows: 3, class: "w-full bg-slate-700/30 border border-slate-600/50 rounded-xl px-4 py-3 text-lg placeholder-slate-400 resize-none focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition-all", maxlength: 280 %>
+      <div class="mt-3">
+        <%= f.file_field :image, accept: "image/jpeg,image/jpg,image/png,image/webp", class: "text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-violet-500/20 file:text-violet-300 hover:file:bg-violet-500/30 file:cursor-pointer cursor-pointer" %>
+      </div>
+      <div class="flex justify-between items-center mt-4">
+        <div class="text-slate-400 text-sm">
+          <span data-controller="character-count" data-character-count-max-value="280">
+            <span data-character-count-target="count">280</span> characters left
+          </span>
+        </div>
+        <%= f.submit "Post", class: "px-6 py-2 bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white font-semibold rounded-lg transition-all cursor-pointer shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 hover:scale-105" %>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<div id="tweets">
+  <%= render @tweets %>
+</div>
+
+<% if @tweets.empty? %>
+  <div class="p-12 text-center bg-slate-800/30 border border-slate-700/50 rounded-2xl">
+    <p class="text-xl mb-2 font-semibold text-slate-300">Welcome to Ritter!</p>
+    <p class="text-slate-400">Start following people to see their posts here, or share your first thought above.</p>
+  </div>
+<% end %>

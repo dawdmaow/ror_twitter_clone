@@ -1,0 +1,47 @@
+<% if flash[:notice] %>
+  <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 overflow-hidden rounded-xl shadow-2xl shadow-violet-500/25 border border-violet-500/30" data-flash-message>
+    <div class="bg-gradient-to-r from-violet-500 to-purple-600 text-white px-6 py-3 font-medium">
+      <%= flash[:notice] %>
+    </div>
+    <div class="h-1 bg-violet-700 origin-left animate-shrink"></div>
+  </div>
+<% end %>
+
+<% if flash[:alert] %>
+  <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 overflow-hidden rounded-xl shadow-2xl shadow-red-500/25 border border-red-500/30" data-flash-message>
+    <div class="bg-red-600 text-white px-6 py-3 font-medium">
+      <%= flash[:alert] %>
+    </div>
+    <div class="h-1 bg-red-700 origin-left animate-shrink"></div>
+  </div>
+<% end %>
+
+<script>
+  (function() {
+    function dismissFlashMessages() {
+      document.querySelectorAll('[data-flash-message]').forEach(function(element) {
+        if (!element.dataset.dismissing) {
+          element.dataset.dismissing = 'true';
+          setTimeout(function() {
+            element.style.opacity = '0';
+            element.style.transition = 'opacity 0.3s ease-out';
+            setTimeout(function() {
+              if (element.parentNode) {
+                element.remove();
+              }
+            }, 300);
+          }, 3000);
+        }
+      });
+    }
+    
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', dismissFlashMessages);
+    } else {
+      dismissFlashMessages();
+    }
+    
+    document.addEventListener('turbo:load', dismissFlashMessages);
+    document.addEventListener('turbo:frame-load', dismissFlashMessages);
+  })();
+</script>

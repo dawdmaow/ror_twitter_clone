@@ -1,0 +1,12 @@
+<%= turbo_frame_tag "follow_button_#{user.id}" do %>
+  <% if current_user.following?(user) %>
+    <%= button_to unfollow_user_path(user.username), method: :delete, class: "px-5 py-2 border border-slate-600/50 rounded-xl font-semibold hover:border-red-500/50 hover:text-red-400 hover:bg-red-500/10 transition-all group bg-slate-800/50" do %>
+      <span class="group-hover:hidden">Following</span>
+      <span class="hidden group-hover:inline">Unfollow</span>
+    <% end %>
+  <% else %>
+    <%= button_to follow_user_path(user.username), method: :post, class: "px-5 py-2 bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white rounded-xl font-semibold transition-all shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 hover:scale-105" do %>
+      Follow
+    <% end %>
+  <% end %>
+<% end %>

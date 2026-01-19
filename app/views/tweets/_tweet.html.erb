@@ -1,0 +1,107 @@
+<div class="mb-6 last:mb-0">
+<%= turbo_frame_tag dom_id(tweet) do %>
+  <article class="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-5 hover:bg-slate-800/70 hover:border-slate-600/50 transition-all shadow-lg shadow-slate-900/30 hover:shadow-xl hover:shadow-slate-900/50" id="<%= dom_id(tweet) %>">
+    <% if tweet.retweet? %>
+      <div class="flex items-center gap-2 text-slate-400 text-sm mb-3 ml-14">
+        <%= heroicon "arrow-path", variant: :outline, options: { class: "w-4 h-4 cursor-pointer" } %>
+        <%= link_to user_path(tweet.user.username), class: "hover:text-violet-300 hover:underline transition-colors" do %>
+          <%= tweet.user.display_name_or_username %> shared
+        <% end %>
+      </div>
+    <% end %>
+
+    <% display_tweet = tweet.retweet? ? tweet.retweet_of : tweet %>
+
+    <div class="flex gap-4">
+      <%= link_to user_path(display_tweet.user.username), class: "flex-shrink-0", data: { turbo_frame: "_top" } do %>
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 overflow-hidden border border-slate-600">
+          <% if display_tweet.user.avatar.attached? %>
+            <% if display_tweet.user.avatar.variable? %>
+              <%= image_tag url_for(display_tweet.user.avatar.variant(resize_to_fill: [48, 48])), class: "w-full h-full object-cover" %>
+            <% else %>
+              <%= image_tag url_for(display_tweet.user.avatar), class: "w-full h-full object-cover" %>
+            <% end %>
+          <% else %>
+            <div class="w-full h-full flex items-center justify-center text-white font-semibold text-lg">
+              <%= display_tweet.user.username[0].upcase %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap mb-2">
+          <%= link_to user_path(display_tweet.user.username), class: "font-semibold hover:text-violet-300 hover:underline truncate transition-colors", data: { turbo_frame: "_top" } do %>
+            <%= display_tweet.user.display_name_or_username %>
+          <% end %>
+          <span class="text-slate-400 truncate">@<%= display_tweet.user.username %></span>
+          <% if display_tweet.reply? && display_tweet.parent %>
+            <span class="text-slate-500">·</span>
+            <span class="text-slate-400 text-sm">Replying to</span>
+            <%= link_to tweet_path(display_tweet.parent), class: "text-violet-400 hover:text-violet-300 hover:underline text-sm transition-colors" do %>
+              @<%= display_tweet.parent.user.username %>
+            <% end %>
+          <% end %>
+          <span class="text-slate-500">·</span>
+          <span class="text-slate-400 text-sm"><%= time_ago_in_words(display_tweet.created_at) %></span>
+        </div>
+
+        <p class="text-slate-100 whitespace-pre-wrap break-words leading-relaxed mt-1 mb-4"><%= display_tweet.body %></p>
+
+        <% if display_tweet.image.attached? %>
+          <div class="mt-3 mb-4 rounded-xl overflow-hidden border border-slate-700/50">
+            <% if display_tweet.image.variable? %>
+              <% variant = display_tweet.image.variant(resize_to_limit: [600, 600], saver: { quality: 85, strip: true }) %>
+              <% variant.processed rescue nil %>
+              <%= image_tag url_for(variant), class: "w-full h-auto object-contain", loading: "lazy" %>
+            <% else %>
+              <%= image_tag rails_blob_path(display_tweet.image), class: "w-full h-auto object-contain", loading: "lazy" %>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="flex items-center gap-6 mt-4 pt-4 border-t border-slate-700/50 text-slate-400">
+          <%= link_to tweet_path(display_tweet), class: "flex items-center gap-2 hover:text-violet-400 transition-colors group", data: { turbo_frame: "_top" } do %>
+            <%= heroicon "chat-bubble-left", variant: :outline, options: { class: "w-5 h-5 group-hover:bg-violet-500/20 rounded-lg p-1 transition-all cursor-pointer group-hover:scale-110" } %>
+            <span class="text-sm font-medium"><%= display_tweet.replies_count %></span>
+          <% end %>
+
+          <%= turbo_frame_tag "retweet_#{display_tweet.id}" do %>
+            <% if display_tweet.retweeted_by?(current_user) %>
+              <%= button_to tweet_retweet_path(display_tweet), method: :delete, class: "flex items-center gap-2 text-emerald-400 hover:text-emerald-300 transition-colors group", form: { data: { turbo_frame: "retweet_#{display_tweet.id}" } } do %>
+                <%= heroicon "arrow-path", variant: :solid, options: { class: "w-5 h-5 cursor-pointer group-hover:scale-110 transition-transform" } %>
+                <span class="text-sm font-medium"><%= display_tweet.retweets_count %></span>
+              <% end %>
+            <% else %>
+              <%= button_to tweet_retweet_path(display_tweet), method: :post, class: "flex items-center gap-2 hover:text-emerald-400 transition-colors group", form: { data: { turbo_frame: "retweet_#{display_tweet.id}" } } do %>
+                <%= heroicon "arrow-path", variant: :outline, options: { class: "w-5 h-5 group-hover:bg-emerald-500/20 rounded-lg p-1 transition-all cursor-pointer group-hover:scale-110" } %>
+                <span class="text-sm font-medium"><%= display_tweet.retweets_count %></span>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= turbo_frame_tag "like_tweet_#{display_tweet.id}" do %>
+            <% if display_tweet.likes.exists?(user: current_user) %>
+              <%= button_to tweet_like_path(display_tweet), method: :delete, class: "flex items-center gap-2 text-pink-400 hover:text-pink-300 transition-colors group", form: { data: { turbo_frame: "like_tweet_#{display_tweet.id}" } } do %>
+                <%= heroicon "heart", variant: :solid, options: { class: "w-5 h-5 cursor-pointer group-hover:scale-110 transition-transform" } %>
+                <span class="text-sm font-medium"><%= display_tweet.likes_count %></span>
+              <% end %>
+            <% else %>
+              <%= button_to tweet_like_path(display_tweet), method: :post, class: "flex items-center gap-2 hover:text-pink-400 transition-colors group", form: { data: { turbo_frame: "like_tweet_#{display_tweet.id}" } } do %>
+                <%= heroicon "heart", variant: :outline, options: { class: "w-5 h-5 group-hover:bg-pink-500/20 rounded-lg p-1 transition-all cursor-pointer group-hover:scale-110" } %>
+                <span class="text-sm font-medium"><%= display_tweet.likes_count %></span>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <% if display_tweet.user == current_user %>
+            <%= button_to tweet_path(display_tweet), method: :delete, class: "flex items-center gap-2 hover:text-red-400 transition-colors group ml-auto", data: { turbo_confirm: "Delete this post?" } do %>
+              <%= heroicon "trash", variant: :outline, options: { class: "w-5 h-5 cursor-pointer group-hover:scale-110 transition-transform" } %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </article>
+<% end %>
+</div>

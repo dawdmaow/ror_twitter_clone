@@ -1,0 +1,22 @@
+<%= turbo_stream.append "replies", partial: "tweets/tweet", locals: { tweet: @tweet } %>
+<%= turbo_stream.replace "new_reply" do %>
+  <%= form_with model: Tweet.new, url: tweet_replies_path(@parent_tweet), id: "new_reply", class: "flex gap-4" do |f| %>
+    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 overflow-hidden flex-shrink-0 border border-slate-600">
+      <%= avatar_image_tag(current_user, size: 40) %>
+    </div>
+    <div class="flex-1">
+      <%= f.text_area :body, placeholder: "Share your thoughts...", rows: 2, class: "w-full bg-slate-700/30 border border-slate-600/50 rounded-xl px-4 py-3 text-lg placeholder-slate-400 resize-none focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition-all", maxlength: 280 %>
+      <div class="mt-3">
+        <%= f.file_field :image, accept: "image/jpeg,image/jpg,image/png,image/webp", class: "text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-violet-500/20 file:text-violet-300 hover:file:bg-violet-500/30 file:cursor-pointer cursor-pointer" %>
+      </div>
+      <div class="flex justify-end mt-3">
+        <%= f.submit "Reply", class: "px-5 py-2 bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white font-semibold rounded-lg text-sm transition-all cursor-pointer shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 hover:scale-105" %>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+<% if @tweet.parent %>
+  <%= turbo_stream.replace dom_id(@tweet.parent) do %>
+    <%= render partial: "tweets/tweet", locals: { tweet: @tweet.parent } %>
+  <% end %>
+<% end %>

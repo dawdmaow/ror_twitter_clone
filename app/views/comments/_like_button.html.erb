@@ -1,0 +1,13 @@
+<%= turbo_frame_tag "like_comment_#{comment.id}" do %>
+  <% if comment.likes.exists?(user: current_user) %>
+    <%= button_to comment_like_path(comment), method: :delete, class: "flex items-center gap-1 text-red-500 hover:text-red-400 transition-colors", form: { data: { turbo_frame: "like_comment_#{comment.id}" } } do %>
+        <%= heroicon "heart", variant: :solid, options: { class: "w-4 h-4 cursor-pointer" } %>
+      <span><%= comment.likes_count %></span>
+    <% end %>
+  <% else %>
+    <%= button_to comment_like_path(comment), method: :post, class: "flex items-center gap-1 hover:text-red-500 transition-colors", form: { data: { turbo_frame: "like_comment_#{comment.id}" } } do %>
+        <%= heroicon "heart", variant: :outline, options: { class: "w-4 h-4 cursor-pointer" } %>
+      <span><%= comment.likes_count %></span>
+    <% end %>
+  <% end %>
+<% end %>

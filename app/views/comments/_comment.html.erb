@@ -1,0 +1,75 @@
+<%= turbo_frame_tag dom_id(comment), target: "_top" do %>
+  <article class="p-4 border-b border-zinc-800 hover:bg-zinc-900/50 transition-colors" id="<%= dom_id(comment) %>">
+    <div class="flex gap-3">
+      <%= link_to user_path(comment.user.username), class: "flex-shrink-0" do %>
+        <div class="w-10 h-10 rounded-full bg-zinc-700 overflow-hidden">
+          <% if comment.user.avatar.attached? %>
+            <% if comment.user.avatar.variable? %>
+              <%= image_tag url_for(comment.user.avatar.variant(resize_to_fill: [40, 40])), class: "w-full h-full object-cover" %>
+            <% else %>
+              <%= image_tag url_for(comment.user.avatar), class: "w-full h-full object-cover" %>
+            <% end %>
+          <% else %>
+            <div class="w-full h-full flex items-center justify-center text-zinc-400 font-semibold">
+              <%= comment.user.username[0].upcase %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 text-sm">
+          <%= link_to user_path(comment.user.username), class: "font-semibold hover:underline" do %>
+            <%= comment.user.display_name_or_username %>
+          <% end %>
+          <span class="text-zinc-500">@<%= comment.user.username %></span>
+          <span class="text-zinc-500">·</span>
+          <span class="text-zinc-500"><%= time_ago_in_words(comment.created_at) %></span>
+        </div>
+
+        <p class="mt-1 text-white whitespace-pre-wrap break-words"><%= comment.body %></p>
+
+        <div class="flex items-center gap-6 mt-2 text-zinc-500 text-sm">
+          <% if comment.replies_count > 0 %>
+            <%= link_to tweet_path(comment.tweet, anchor: dom_id(comment)), class: "flex items-center gap-1 hover:text-amber-500 transition-colors", data: { turbo_frame: "_top" } do %>
+              <%= heroicon "chat-bubble-left", variant: :outline, options: { class: "w-4 h-4 cursor-pointer" } %>
+              <span><%= comment.replies_count %></span>
+            <% end %>
+          <% end %>
+
+          <%= turbo_frame_tag "like_comment_#{comment.id}", target: "_top" do %>
+            <% if comment.likes.exists?(user: current_user) %>
+              <%= button_to comment_like_path(comment), method: :delete, class: "flex items-center gap-1 text-red-500 hover:text-red-400 transition-colors", form: { data: { turbo_frame: "like_comment_#{comment.id}" } } do %>
+                <%= heroicon "heart", variant: :solid, options: { class: "w-4 h-4 cursor-pointer" } %>
+                <span><%= comment.likes_count %></span>
+              <% end %>
+            <% else %>
+              <%= button_to comment_like_path(comment), method: :post, class: "flex items-center gap-1 hover:text-red-500 transition-colors", form: { data: { turbo_frame: "like_comment_#{comment.id}" } } do %>
+                <%= heroicon "heart", variant: :outline, options: { class: "w-4 h-4 cursor-pointer" } %>
+                <span><%= comment.likes_count %></span>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= link_to tweet_path(comment.tweet, parent_id: comment.id, anchor: dom_id(comment)), class: "flex items-center gap-1 hover:text-amber-500 transition-colors", data: { turbo_frame: "_top" } do %>
+            <%= heroicon "arrow-uturn-left", variant: :outline, options: { class: "w-4 h-4 cursor-pointer" } %>
+            Reply
+          <% end %>
+
+          <% if comment.user == current_user %>
+            <%= button_to tweet_comment_path(comment.tweet, comment), method: :delete, class: "flex items-center gap-1 hover:text-red-500 transition-colors ml-auto", data: { turbo_confirm: "Delete this comment?" } do %>
+              <%= heroicon "trash", variant: :outline, options: { class: "w-4 h-4 cursor-pointer" } %>
+            <% end %>
+          <% end %>
+        </div>
+
+      </div>
+    </div>
+
+    <% if comment.replies_count > 0 %>
+      <div class="ml-12 mt-2 border-l-2 border-zinc-800 pl-4" id="<%= dom_id(comment, :replies) %>">
+        <%= render partial: "comments/comment", collection: comment.replies.includes(:user, :likes, :replies), as: :comment %>
+      </div>
+    <% end %>
+  </article>
+<% end %>

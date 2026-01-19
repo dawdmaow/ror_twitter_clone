@@ -1,0 +1,25 @@
+<aside class="w-80 sticky top-4 h-[calc(100vh-2rem)] hidden lg:block">
+  <div class="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-5 shadow-lg shadow-slate-900/50">
+    <h2 class="font-bold text-lg mb-5 bg-gradient-to-r from-violet-300 to-purple-400 bg-clip-text text-transparent">Discover</h2>
+    <div id="suggestions" class="space-y-3">
+      <% User.where.not(id: current_user.id).where.not(id: current_user.following.pluck(:id)).limit(3).each do |user| %>
+        <div class="flex items-center justify-between p-3 rounded-xl hover:bg-slate-700/50 transition-colors group">
+          <div class="flex items-center gap-3 flex-1 min-w-0">
+            <%= link_to user_path(user.username), class: "w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 overflow-hidden flex-shrink-0 border border-slate-600 group-hover:scale-105 transition-transform" do %>
+              <%= avatar_image_tag(user, size: 40) %>
+            <% end %>
+            <div class="min-w-0 flex-1">
+              <%= link_to user_path(user.username), class: "font-semibold hover:text-violet-300 hover:underline block truncate transition-colors text-sm" do %>
+                <%= user.display_name_or_username %>
+              <% end %>
+              <div class="text-slate-400 text-xs truncate">@<%= user.username %></div>
+            </div>
+          </div>
+          <%= button_to follow_user_path(user.username), method: :post, class: "px-4 py-1.5 bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white font-semibold rounded-lg text-xs transition-all shadow-md shadow-violet-500/25 hover:shadow-violet-500/40 hover:scale-105 flex-shrink-0 cursor-pointer" do %>
+            Follow
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</aside>
